@@ -137,6 +137,16 @@ class CheckSiteTest(unittest.TestCase):
         )
         self.assertFails("from another site")
 
+    def test_old_gospel_getter_address_fails(self):
+        self.edit("site/index.html", 'href="gospel-getter/"', 'href="https://gospelgetter.chirhocode.com/"')
+        self.assertFails("isn't in KNOWN_TARGETS")
+
+    def test_folder_named_after_another_site_fails(self):
+        folder = self.tmp / "site" / "gospel-getter"
+        folder.mkdir()
+        (folder / "index.html").write_text("<!DOCTYPE html><title>x</title>", encoding="utf-8")
+        self.assertFails("another repo's Pages site is served at")
+
     def test_og_image_for_missing_file_fails(self):
         self.edit("site/index.html", "assets/og-home.png", "assets/og-missing.png")
         self.assertFails("names a file site/ doesn't have")

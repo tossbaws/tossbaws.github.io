@@ -5,7 +5,9 @@ Fails (exit 1) on:
 - an absolute internal link (/path, //host, or a link to SITE_URL,
   OLD_SITE_URL or chirhocode.com in an href or src): internal links stay
   relative, so the site works at any address;
-- a relative link to a file or #fragment that doesn't exist;
+- a relative link to a file or #fragment that doesn't exist (links into
+  OTHER_SITES, another repo's Pages site, are fetched by --online instead);
+- a folder in site/ named after one of OTHER_SITES;
 - a script, stylesheet, image or font loaded from another site;
 - a link to a place we control (our GitHub account, our github.io pages,
   chirhocode.com) that isn't in KNOWN_TARGETS: for example a releases repo
@@ -37,15 +39,24 @@ DOMAIN = "chirhocode.com"
 # start with this. chirhocode.com has pointed at Pages since 2026-10-31
 # (docs/MAINTENANCE.md, stage 2); the old github.io address redirects here.
 SITE_URL = "https://chirhocode.com/"
-# Where the site was first published. It now redirects to SITE_URL, and a link
-# to it still counts as an absolute internal link.
+# Where the site was first published, as a project site. Since 2026-12-12 the
+# repo is the account's user site (tossbaws.github.io), so that address goes
+# to SITE_URL + "chirhocode-site/", which site/chirhocode-site/ sends home. A
+# link to it still counts as an absolute internal link.
 OLD_SITE_URL = "https://tossbaws.github.io/chirhocode-site/"
+
+# Folders under SITE_URL served by another repo's GitHub Pages site, not by
+# site/. Because this repo is the user site, GitHub serves each of the
+# account's project sites that has no custom domain of its own at SITE_URL +
+# its repo name (docs/MAINTENANCE.md, "Gospel Getter at /gospel-getter/").
+# Link to them relatively, like any page here; there's no file to check, so
+# --online fetches them instead. site/ must not have a folder of that name.
+OTHER_SITES = {"gospel-getter"}
 
 # Places we control. A link to one of them must be listed here, and only
 # once the target exists (a public repo, a published page).
 RELEASES = "https://github.com/tossbaws/server-sanctuary-releases/releases/latest"
 KNOWN_TARGETS = {
-    "https://gospelgetter.chirhocode.com/",
     RELEASES,
     RELEASES + "/download/server_sanctuary-x86_64-linux-gnu",
     RELEASES + "/download/server_sanctuary-aarch64-linux-gnu",
@@ -145,6 +156,10 @@ def check(online=False):
         links = {}
     buttons_seen = {}
 
+    for name in sorted(OTHER_SITES):
+        if (SITE / name).exists():
+            errors.append(f"site/{name}: another repo's Pages site is served at {SITE_URL}{name}/ (OTHER_SITES); remove it")
+
     for path, page in pages.items():
         rel = path.relative_to(ROOT)
 
@@ -177,6 +192,17 @@ def check(online=False):
             if value == "" and tag == "a":
                 errors.append(f"{where}: empty href")
                 continue
+            # A relative link into another repo's site (OTHER_SITES): there's
+            # no file here to check, so --online fetches it instead.
+            if parts.path:
+                try:
+                    in_site = (path.parent / unquote(parts.path)).resolve().relative_to(SITE.resolve())
+                except ValueError:
+                    in_site = None
+                if in_site is not None and in_site.parts and in_site.parts[0] in OTHER_SITES:
+                    slash = "/" if parts.path.endswith("/") else ""
+                    external.setdefault(SITE_URL + in_site.as_posix() + slash, where)
+                    continue
             # A relative link: the file must exist, and so must its #fragment.
             if parts.path:
                 target = (path.parent / unquote(parts.path)).resolve()
