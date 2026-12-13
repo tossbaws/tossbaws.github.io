@@ -46,7 +46,9 @@ disagrees with `checkout-links.json`, and an Open Graph URL that isn't under `SI
 
 **Links stay relative.** The site was served first at a github.io project path
 (`https://tossbaws.github.io/chirhocode-site/`), and since 2026-10-31 at the domain root, with the
-old path redirecting. Relative links work in both; `/terms/` would break on the first.
+old path redirecting (since 2026-12-12 through `site/chirhocode-site/`). Relative links work in
+both; `/terms/` would break on the first. Links to Gospel Getter are relative too
+(`gospel-getter/`), though another repo serves it: see "Gospel Getter at /gospel-getter/".
 
 **Open Graph is the exception.** `og:url` and `og:image` must be absolute, so they name the
 address the site is published at: `SITE_URL` in `tools/check_site.py`, now
@@ -172,10 +174,10 @@ contact. "The name in the window" (close-ups of the mark's parts) was removed on
   23 ("as for the Lord and not for men,"); neither text is wrong, and neither is edited.
 - **The close-ups' centres** are percentages of the mark (`--cx`, `--cy`, zoom `--z` in
   `home.css`). A new mark needs them measured again.
-- **Links to Gospel Getter** use exactly `https://gospelgetter.chirhocode.com/`, the URL in
-  `KNOWN_TARGETS`; a `#download` fragment would need its own entry there. Gospel Getter's site
-  moved there from `tossbaws.github.io/gospel-getter/` on 2026-10-31 (gospel-getter #171); the
-  old address 301s to it.
+- **Links to Gospel Getter** are relative: `gospel-getter/` from the home page,
+  `../gospel-getter/` from a page one folder down. Gospel Getter's site is served at
+  `https://chirhocode.com/gospel-getter/` since 2026-12-12; see "Gospel Getter at
+  /gospel-getter/".
 - `tools/test_check_site.py` edits the home page's Open Graph image and stylesheet link to break
   it on purpose; if those lines change, update the two fixtures with them.
 
@@ -255,6 +257,33 @@ address; it had to be deleted too. The steps, kept for reference:
    replace `https://tossbaws.github.io/chirhocode-site/` with it in every page's `og:url` and
    `og:image`; run the checks and merge.
 7. Check `https://chirhocode.com/`, each page, and a link preview of `/server-sanctuary/`.
+
+Since 2026-12-12 the repo is named `tossbaws.github.io`, so read `chirhocode-site` in the
+commands above as `tossbaws.github.io`.
+
+## Gospel Getter at /gospel-getter/ (done 2026-12-12)
+
+Everything is under one domain: the company pages from this repo, and Gospel Getter's page and
+guide at `https://chirhocode.com/gospel-getter/`.
+
+- **How it works.** This repo was renamed from `chirhocode-site` to `tossbaws.github.io`, which
+  makes it the account's GitHub Pages *user site*. GitHub serves every project site of the
+  account that has no custom domain of its own under the user site's domain, at
+  `/<repo name>/`. `tossbaws/gospel-getter` has no custom domain, so its own Pages deploy (its
+  `pages.yml`, its release gate and its tests, all unchanged) appears at `/gospel-getter/`.
+  Nothing from gospel-getter is copied here.
+- **Don't** give gospel-getter a custom domain again, or add a `site/gospel-getter/` folder here:
+  either takes the path away. `check_site.py` fails on the folder (`OTHER_SITES`).
+- **Links** to it from this site are relative (`gospel-getter/`). `check_site.py` can't see a
+  file for them, so `--online` fetches `https://chirhocode.com/gospel-getter/` instead.
+- **The old address** `gospelgetter.chirhocode.com` is held by `tossbaws/gospelgetter-redirect`, a
+  tiny public repo of redirect pages: `guide.html` goes to `/gospel-getter/guide.html` (installed
+  copies of Gospel Getter up to 2.38.0 open that URL from ☰ → Online guide), `index.html` to
+  `/gospel-getter/`, and a `404.html` sends anything else to `/gospel-getter/`. Meta refreshes
+  can't carry `#fragments`. Keep that repo and its DNS record (`gospelgetter` CNAME
+  `tossbaws.github.io.`, at GoDaddy) while old copies are in use.
+- **The first address** `tossbaws.github.io/chirhocode-site/` now lands on
+  `chirhocode.com/chirhocode-site/`, which `site/chirhocode-site/index.html` sends home.
 
 ## Terms and privacy (design of 2026-10-31)
 
